@@ -3,19 +3,20 @@
 import { useMutation, useQuery } from "convex/react";
 import { useEffect, useRef, useState } from "react";
 import { api } from "@/convex/_generated/api";
+import type { Id } from "@/convex/_generated/dataModel";
 import { TOOL_CATEGORIES } from "@/lib/categories";
 
 type Profile = {
-  _id: string;
+  _id: Id<"users">;
   displayName?: string;
   role: "user" | "admin";
   isTrustedLender: boolean;
 };
 
-type PublicTool = { _id: string; name: string; category: string };
+type PublicTool = { _id: Id<"tools">; name: string; category: string };
 
 type Listing = {
-  _id: string;
+  _id: Id<"tools">;
   name: string;
   category: string;
   description?: string;
@@ -26,10 +27,10 @@ type Listing = {
 };
 
 type BorrowRequest = {
-  _id: string;
-  toolId: string;
-  borrowerId: string;
-  ownerId: string;
+  _id: Id<"borrowRequests">;
+  toolId: Id<"tools">;
+  borrowerId: Id<"users">;
+  ownerId: Id<"users">;
   startDate: string;
   endDate: string;
   message?: string;
@@ -42,10 +43,10 @@ type BorrowRequest = {
 };
 
 type Loan = {
-  _id: string;
-  toolId: string;
-  borrowerId: string;
-  ownerId: string;
+  _id: Id<"loans">;
+  toolId: Id<"tools">;
+  borrowerId: Id<"users">;
+  ownerId: Id<"users">;
   startDate: string;
   endDate: string;
   dueDate: string;
@@ -59,14 +60,14 @@ type Loan = {
 };
 
 type AdminUser = {
-  _id: string;
+  _id: Id<"users">;
   displayName?: string;
   role: "user" | "admin";
   isTrustedLender: boolean;
 };
 
 type AdminTool = {
-  _id: string;
+  _id: Id<"tools">;
   name: string;
   category: string;
   status: "active" | "removed";
@@ -191,7 +192,7 @@ function RequestToolForm() {
     setError(null);
     try {
       await createRequest({
-        toolId,
+        toolId: toolId as Id<"tools">,
         startDate,
         endDate,
         message: message || undefined,

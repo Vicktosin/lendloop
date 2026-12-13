@@ -1,6 +1,7 @@
 import { httpRouter } from "convex/server";
 import { httpAction } from "./_generated/server";
 import { internal } from "./_generated/api";
+import type { Id } from "./_generated/dataModel";
 
 /**
  * Authenticated HTTP bridge for the n8n daily overdue-reminder workflow.
@@ -82,7 +83,7 @@ const overdueMarkSent = httpAction(async (ctx, request) => {
     const recorded = await ctx.runMutation(
       internal.integrationsData.recordOverdueReminderFailure,
       {
-        loanId: body.loanId,
+        loanId: body.loanId as Id<"loans">,
         date: body.date,
         eventKey: body.eventKey,
         error: typeof body.error === "string" ? body.error : "send failed",
@@ -92,7 +93,7 @@ const overdueMarkSent = httpAction(async (ctx, request) => {
   }
   const result = await ctx.runMutation(
     internal.integrationsData.markOverdueReminderSent,
-    { loanId: body.loanId, date: body.date, eventKey: body.eventKey },
+    { loanId: body.loanId as Id<"loans">, date: body.date, eventKey: body.eventKey },
   );
   return json(result);
 });
