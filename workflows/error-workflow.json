@@ -1,0 +1,96 @@
+{
+  "name": "LendLoop \u2014 Error Handler",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "e3000000-0000-4000-8000-000000000001",
+      "name": "Error trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        260,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const source = items[0]?.json ?? {};\nconst execution = source.execution ?? {};\nconst workflow = source.workflow ?? {};\nreturn [\n  {\n    json: {\n      workflowName: workflow.name ?? 'Unknown workflow',\n      workflowId: workflow.id ?? '',\n      executionId: execution.id ?? '',\n      executionUrl: execution.url ?? '',\n      lastNodeExecuted: execution.lastNodeExecuted ?? '',\n      errorMessage: execution.error?.message ?? 'Unknown error',\n      occurredAt: new Date().toISOString(),\n    },\n  },\n];"
+      },
+      "id": "e3000000-0000-4000-8000-000000000002",
+      "name": "Normalise error",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $env.LENDLOOP_FROM_EMAIL }}",
+        "toEmail": "={{ $env.LENDLOOP_OPS_EMAIL }}",
+        "subject": "=LendLoop workflow failed: {{ $json.workflowName }}",
+        "emailFormat": "text",
+        "text": "=A LendLoop n8n workflow failed.\n\nWorkflow: {{ $json.workflowName }} ({{ $json.workflowId }})\nExecution: {{ $json.executionId }}\nLast node: {{ $json.lastNodeExecuted }}\nError: {{ $json.errorMessage }}\nTime (UTC): {{ $json.occurredAt }}\n\nExecution link: {{ $json.executionUrl }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "e3000000-0000-4000-8000-000000000003",
+      "name": "Email operations",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        780,
+        300
+      ],
+      "credentials": {
+        "smtp": {
+          "id": null,
+          "name": "LendLoop SMTP (configure after import)"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Error trigger": {
+      "main": [
+        [
+          {
+            "node": "Normalise error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalise error": {
+      "main": [
+        [
+          {
+            "node": "Email operations",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "UTC",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "notes": "Import and activate this workflow first, then select it as the Error Workflow in the settings of both LendLoop automation workflows."
+  }
+}

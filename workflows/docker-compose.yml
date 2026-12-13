@@ -1,0 +1,31 @@
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    container_name: lendloop-n8n
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    environment:
+      TZ: UTC
+      GENERIC_TIMEZONE: UTC
+      # Required by the HMAC verification Code node in
+      # borrow-request-notification.json.
+      NODE_FUNCTION_ALLOW_BUILTIN: crypto
+      # Replace every value below through your shell environment or an
+      # uncommitted workflows/.env file. Do not commit real values.
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:-lendloop-local-development-key-change-me}
+      WEBHOOK_URL: ${WEBHOOK_URL:-http://localhost:5678/}
+      N8N_WEBHOOK_SECRET: ${N8N_WEBHOOK_SECRET:-}
+      LENDLOOP_INTEGRATIONS_TOKEN: ${LENDLOOP_INTEGRATIONS_TOKEN:-}
+      CONVEX_OVERDUE_CANDIDATES_URL: ${CONVEX_OVERDUE_CANDIDATES_URL:-}
+      CONVEX_OVERDUE_MARK_SENT_URL: ${CONVEX_OVERDUE_MARK_SENT_URL:-}
+      LENDLOOP_FROM_EMAIL: ${LENDLOOP_FROM_EMAIL:-}
+      LENDLOOP_OPS_EMAIL: ${LENDLOOP_OPS_EMAIL:-}
+      N8N_SECURE_COOKIE: "false"
+    volumes:
+      - n8n_data:/home/node/.n8n
+      # Makes the exported workflow JSON files easy to import from the UI.
+      - .:/files/workflows:ro
+
+volumes:
+  n8n_data:
