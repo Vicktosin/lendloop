@@ -51,7 +51,7 @@ const overdueCandidates = httpAction(async (ctx, request) => {
       ? body.date
       : new Date().toISOString().slice(0, 10);
   const candidates = await ctx.runQuery(
-    internal.integrations.listOverdueReminderCandidates,
+    internal.integrationsData.listOverdueReminderCandidates,
     { date },
   );
   return json({ date, candidates });
@@ -80,7 +80,7 @@ const overdueMarkSent = httpAction(async (ctx, request) => {
   }
   if (body.status === "failed") {
     const recorded = await ctx.runMutation(
-      internal.integrations.recordOverdueReminderFailure,
+      internal.integrationsData.recordOverdueReminderFailure,
       {
         loanId: body.loanId,
         date: body.date,
@@ -91,7 +91,7 @@ const overdueMarkSent = httpAction(async (ctx, request) => {
     return json({ recorded });
   }
   const result = await ctx.runMutation(
-    internal.integrations.markOverdueReminderSent,
+    internal.integrationsData.markOverdueReminderSent,
     { loanId: body.loanId, date: body.date, eventKey: body.eventKey },
   );
   return json(result);
